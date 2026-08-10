@@ -11,3 +11,5 @@ const connectDB = async () => {
     process.exit(1); // Exit the process with an error code
   }
 }
+
+export default connectDB;
