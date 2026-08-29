@@ -5,7 +5,7 @@ const userSchema = new mongoose.Schema({
     username: {
         type: String,
         required: true,
-        uniqe: true,
+        unique: true,
         lowercase: true,
         trim: true,
         index: true
@@ -17,13 +17,8 @@ const userSchema = new mongoose.Schema({
         lowercase: true,
         trim: true
     },
-    fullName: {
-        type: String,
-        required: true,
-       index: true,
-        trim: true
-    },
-    avtar: {
+   
+    avatar: {
         type: String,
         required: true
     },
@@ -32,14 +27,14 @@ const userSchema = new mongoose.Schema({
        
     },
     watchHistory:[{
-        type:Schema.Types.ObjectId,
+        type:mongoose.Schema.Types.ObjectId,
         ref:"video"
     }],
     password: {
         type: String,
         required: true
     },
-    refreshToken:{
+    refreshtoken:{
         type: String
     }
 },
@@ -47,10 +42,10 @@ const userSchema = new mongoose.Schema({
     timestamps: true
 });
 
-userSchema.pre("save", async function (next) {
-    if (!this.isModified("password")) return next();
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) return ;
     this.password = await bcrypt.hash(this.password, 10);
-    next();
+    
 });
 
 userSchema.methods.isPasswordCorrect = async function (password) {
@@ -65,9 +60,9 @@ userSchema.methods.generateAccessToken = function () {
             username: this.username,
             fullName: this.fullName
         },
-        process.env.ACCESS_TOKEN_SECRET,
+        process.env.Access_Token_Secret,
         {
-            expiresIn: process.env.ACCESS_TOKEN_EXPIRY
+            expiresIn: process.env.Access_Token_Expiry
         }
     );
 };
@@ -77,9 +72,9 @@ userSchema.methods.generateRefreshToken = function () {
         {
             _id: this._id
         },
-        process.env.REFRESH_TOKEN_SECRET,
+        process.env.Refresh_Token_Secret,
         {
-            expiresIn: process.env.REFRESH_TOKEN_EXPIRY
+            expiresIn: process.env.Refresh_Token_Expiry
         }
     );
 };

@@ -1,30 +1,21 @@
-import express from 'express';
-import dotenv from 'dotenv';
-import connectDB from './db/index.js';
-import {User} from './models/user.model.js';
+import dotenv from "dotenv";
 
 dotenv.config();
 
-const app = express();
+import connectDB from "./db/index.js";
+import { app } from "./app.js";
 
-app.get('/', (req, res) => {
-    res.send('Hello World!');
-});
-
+dotenv.config({
+     path:'./env'
+})
 connectDB()
-    .then(async () => {
-        const user = await User.create({name:'Maheshwari',email:'maheshwari@example.com'});
-        console.log('User created:', user);
-         const users = await User.find();
+    .then(() => {
+        const PORT = process.env.PORT || 8000;
 
-        console.log("Users from MongoDB:", users);
-
-        app.listen(process.env.PORT || 8000, () => {
-            console.log(
-                `Server is running on port ${process.env.PORT || 8000}`
-            );
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
         });
     })
-    .catch((err) => {
-        console.log('Error connecting to the database:', err);
+    .catch((error) => {
+        console.error("Error connecting to the database:", error);
     });

@@ -1,29 +1,39 @@
-import {v2 as cloudeinary} from "cloudinary";
+import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
 
-cloudeinary.config({
+cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
     api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
 const uploadOnCloudinary = async (filePath) => {
-    try{
-     if(!filePath) throw new Error("File path is required for upload");
-     const response = await cloudeinary.uploader.upload(filePath, {
-        resource_type: "auto",
-     });
-    
-     return response.secure_url;
-    }catch(error){
-         if (filePath && fs.existsSync(filePath)) {
+    try {
+        if (!filePath) {
+            return null;
+        }
+
+        console.log("Uploading:", filePath);
+
+        const response = await cloudinary.uploader.upload(filePath, {
+            resource_type: "auto"
+        });
+
+        console.log("Cloudinary SUCCESS:", response.secure_url);
+
+        // Delete only after successful upload
+        if (fs.existsSync(filePath)) {
             fs.unlinkSync(filePath);
         }
 
-        console.error("Error uploading to Cloudinary:", error);
+        return response.secure_url;
 
-        throw error;
+    } catch (error) {
+        console.error("Cloudinary ERROR:", error);
+
+        // DON'T delete the file here
+        return null;
     }
-}
+};
 
-export  {uploadOnCloudinary};
+export { uploadOnCloudinary };
